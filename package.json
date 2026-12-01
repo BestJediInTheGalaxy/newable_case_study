@@ -15,6 +15,7 @@
     "build": "npm run build -w @app/shared && npm run build -w @app/server && npm run build -w @app/web",
     "start": "npm run start -w @app/server",
     "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w @app/server",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "db:generate": "npm run db:generate -w @app/server",

@@ -46,6 +46,8 @@ Database migrations run automatically when the server starts.
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | Type-checks every workspace |
+| `npm test` | Runs the server unit tests (Vitest, no network) |
+| `npm run smoke:weather -w @app/server` | Runs the weather service against the live Open-Meteo APIs |
 | `npm run build` | Builds shared, server and web |
 | `npm start` | Runs the production build (server + web on :3000) |
 | `npm run db:generate` | Generates a migration after changing `apps/server/src/db/schema.ts` |
