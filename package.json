@@ -1,0 +1,28 @@
+{
+  "name": "weather-chat",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @app/server\" \"npm run dev -w @app/web\"",
+    "build": "npm run build -w @app/shared && npm run build -w @app/server && npm run build -w @app/web",
+    "start": "npm run start -w @app/server",
+    "typecheck": "npm run typecheck --workspaces",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate -w @app/server",
+    "db:studio": "npm run db:studio -w @app/server"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2"
+  }
+}
