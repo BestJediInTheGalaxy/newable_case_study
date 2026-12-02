@@ -9,7 +9,7 @@ const TODAY = '2026-12-01';
 const query: WeatherQuery = {
   locations: [{ name: 'Lyon' }],
   startDate: '2026-12-01',
-  endDate: '2026-12-02',
+  endDate: '2026-12-03',
   variables: ['precipitation'],
   granularity: 'daily',
   chart: { type: 'auto', title: 'Pluie à Lyon' },
@@ -22,7 +22,7 @@ const lyon = {
 const lyonRain = {
   timezone: 'Europe/Paris',
   daily_units: { time: 'iso8601', precipitation_sum: 'mm' },
-  daily: { time: ['2026-12-01', '2026-12-02'], precipitation_sum: [1.2, 0] },
+  daily: { time: ['2026-12-01', '2026-12-02', '2026-12-03'], precipitation_sum: [1.2, 0, 3.4] },
 };
 
 /** Fake fetch that answers by host, and records the URLs it was asked for. */
@@ -56,7 +56,7 @@ describe('getWeather', () => {
         source: 'forecast',
         granularity: 'daily',
         startDate: '2026-12-01',
-        endDate: '2026-12-02',
+        endDate: '2026-12-03',
         locations: [
           {
             query: 'Lyon',
@@ -70,8 +70,8 @@ describe('getWeather', () => {
             ambiguous: false,
           },
         ],
-        time: ['2026-12-01', '2026-12-02'],
-        series: [{ location: 0, variable: 'precipitation', stat: 'sum', unit: 'mm', values: [1.2, 0] }],
+        time: ['2026-12-01', '2026-12-02', '2026-12-03'],
+        series: [{ location: 0, variable: 'precipitation', stat: 'sum', unit: 'mm', values: [1.2, 0, 3.4] }],
         notes: [],
       },
     });

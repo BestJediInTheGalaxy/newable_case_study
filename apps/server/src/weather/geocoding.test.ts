@@ -46,6 +46,26 @@ describe('pickPlace', () => {
     expect(pickPlace({ name: 'Saint-Denis' }, body)?.ambiguous).toBe(true);
   });
 
+  it('prefers a French homonym of comparable size over a bigger foreign place', () => {
+    const body = {
+      results: [
+        { name: 'Brest', latitude: 52.1, longitude: 23.7, country: 'Biélorussie', country_code: 'BY', admin1: 'Brest', population: 300715 },
+        { name: 'Brest', latitude: 48.39, longitude: -4.49, country: 'France', country_code: 'FR', admin1: 'Bretagne', population: 139926 },
+      ],
+    };
+    expect(pickPlace({ name: 'Brest' }, body)).toMatchObject({ country: 'France', region: 'Bretagne', ambiguous: true });
+  });
+
+  it('keeps a much bigger foreign place over a small French one', () => {
+    const body = {
+      results: [
+        { name: 'Valence', latitude: 39.47, longitude: -0.38, country: 'Espagne', country_code: 'ES', admin1: 'Valence', population: 814208 },
+        { name: 'Valence', latitude: 44.93, longitude: 4.89, country: 'France', country_code: 'FR', admin1: 'Auvergne-Rhône-Alpes', population: 64726 },
+      ],
+    };
+    expect(pickPlace({ name: 'Valence' }, body)).toMatchObject({ country: 'Espagne', ambiguous: false });
+  });
+
   it('returns null when nothing matches', () => {
     expect(pickPlace({ name: 'Xyzzy' }, {})).toBeNull();
     expect(pickPlace({ name: 'Xyzzy' }, { results: [] })).toBeNull();

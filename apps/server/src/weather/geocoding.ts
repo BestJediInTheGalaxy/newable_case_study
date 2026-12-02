@@ -7,6 +7,8 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 
 /** A homonym counts as a real alternative only if it is at least this big relative to the top result. */
 const AMBIGUITY_POPULATION_RATIO = 0.1;
+/** The app's users are in France: "Brest" means Brest, France, even though Brest, Belarus is bigger. */
+const PREFERRED_COUNTRY_CODE = 'FR';
 
 const GeocodingResponse = z.object({
   results: z
@@ -35,19 +37,27 @@ export function buildGeocodingUrl(location: LocationQuery): string {
   return `${GEOCODING_URL}?${params}`;
 }
 
-/** Takes the top result (Open-Meteo ranks by relevance and population). Returns null if nothing matches. */
+/**
+ * Takes the top result (Open-Meteo ranks by relevance and population), unless a French homonym
+ * of comparable size exists. Returns null if nothing matches.
+ */
 export function pickPlace(location: LocationQuery, body: unknown): GeocodedPlace | null {
   const results = GeocodingResponse.parse(body).results ?? [];
-  const [top, ...others] = results;
-  if (!top) return null;
+  const [first, ...others] = results;
+  if (!first) return null;
 
   const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
-  const ambiguous = others.some(
+  const homonyms = others.filter(
     (other) =>
-      sameName(other.name, top.name) &&
-      (other.country_code !== top.country_code || other.admin1 !== top.admin1) &&
-      (!top.population || (other.population ?? 0) >= top.population * AMBIGUITY_POPULATION_RATIO),
+      sameName(other.name, first.name) &&
+      (other.country_code !== first.country_code || other.admin1 !== first.admin1) &&
+      (!first.population || (other.population ?? 0) >= first.population * AMBIGUITY_POPULATION_RATIO),
   );
+  const ambiguous = homonyms.length > 0;
+  const top =
+    first.country_code === PREFERRED_COUNTRY_CODE
+      ? first
+      : (homonyms.find((h) => h.country_code === PREFERRED_COUNTRY_CODE) ?? first);
 
   return {
     query: location.name,

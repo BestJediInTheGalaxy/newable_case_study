@@ -26,7 +26,7 @@ packages/
   shared/     zod schemas and types used by both web and server
 ```
 
-`packages/shared` is consumed as TypeScript source during development (the `source` export condition, used by Vite, tsx and the type checker) and as compiled JavaScript in production.
+`packages/shared` is consumed as TypeScript source during development (the `@app/source` export condition, used by Vite, tsx and the type checker) and as compiled JavaScript in production.
 
 ## Running locally
 
@@ -48,6 +48,7 @@ Database migrations run automatically when the server starts.
 | `npm run typecheck` | Type-checks every workspace |
 | `npm test` | Runs the server unit tests (Vitest, no network) |
 | `npm run smoke:weather -w @app/server` | Runs the weather service against the live Open-Meteo APIs |
+| `npm run eval:prompts -w @app/server [-- model-a model-b]` | Runs example questions through the real LLM and prints tool calls, answers and timings, to compare models |
 | `npm run build` | Builds shared, server and web |
 | `npm start` | Runs the production build (server + web on :3000) |
 | `npm run db:generate` | Generates a migration after changing `apps/server/src/db/schema.ts` |

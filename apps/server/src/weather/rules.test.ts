@@ -100,6 +100,17 @@ describe('planRequest', () => {
     });
   });
 
+  it('switches daily periods of one or two days to hourly, without a note', () => {
+    expect(plan({ granularity: 'daily', endDate: addDays(TODAY, 1) })).toMatchObject({
+      ok: true,
+      plan: { granularity: 'hourly', notes: [] },
+    });
+    expect(plan({ granularity: 'daily', endDate: addDays(TODAY, 2) })).toMatchObject({
+      ok: true,
+      plan: { granularity: 'daily' },
+    });
+  });
+
   it('accepts a year of daily data and rejects more', () => {
     expect(plan({ startDate: '2024-01-01', endDate: '2024-12-31' }).ok).toBe(true); // 366 days (leap year)
     expect(errorCode({ startDate: '2024-01-01', endDate: '2025-01-01' })).toBe('RANGE_TOO_LONG');

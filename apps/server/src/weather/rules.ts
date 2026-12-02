@@ -18,6 +18,8 @@ export const LIMITS = {
   archiveFirstDate: '1940-01-01',
   /** Longer hourly periods are switched to daily: more points would not be readable on a chart. */
   maxHourlyDays: 14,
+  /** Shorter daily periods are switched to hourly: one or two points make an empty chart. */
+  minDailyDays: 3,
   maxDailyDays: 366,
 } as const;
 
@@ -73,6 +75,8 @@ export function planRequest(query: WeatherQuery, today: string): PlanOutcome {
     granularity = 'daily';
     notes.push({ code: 'GRANULARITY_SWITCHED_TO_DAILY', maxHourlyDays: LIMITS.maxHourlyDays });
   }
+  // Models often pick "daily" for "demain". No note: the user gets more detail than asked, not less.
+  if (granularity === 'daily' && days < LIMITS.minDailyDays) granularity = 'hourly';
   if (days > LIMITS.maxDailyDays) {
     return fail({
       code: 'RANGE_TOO_LONG',

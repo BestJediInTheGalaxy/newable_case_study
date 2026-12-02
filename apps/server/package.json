@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env --conditions=source src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env --conditions=@app/source src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../../.env dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke:weather": "tsx --conditions=source scripts/weather-smoke.ts",
+    "smoke:weather": "tsx --conditions=@app/source scripts/weather-smoke.ts",
+    "eval:prompts": "tsx --env-file-if-exists=../../.env --conditions=@app/source scripts/eval-prompts.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio"
   },
