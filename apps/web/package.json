@@ -20,6 +20,7 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.191",
     "@app/shared": "^0.0.0",
+    "ai": "^7.0.186",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3"
