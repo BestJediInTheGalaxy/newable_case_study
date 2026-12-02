@@ -59,9 +59,41 @@ Database migrations run automatically when the server starts.
 
 ```bash
 docker build -t weather-chat .
-docker run --rm -p 8080:8080 \
+docker run --rm -p 8080:8080 --env-file .env -e PORT=8080 \
   -e DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5433/weather_chat \
   weather-chat
 ```
 
 Then open http://localhost:8080.
+
+## Deployment
+
+One Cloud Run service (`europe-west9`, Paris) runs the Docker image; the database is a Neon Postgres in Frankfurt. The service scales to zero when idle and to at most 3 instances. Migrations run when an instance starts, under a Postgres advisory lock so that instances starting together don't race.
+
+Secrets live in Secret Manager: `DATABASE_URL` (the Neon connection string, **direct, not pooled**: the advisory lock needs a session), `NEBIUS_API_KEY` and `NEBIUS_MODEL`. `NEBIUS_BASE_URL` is a plain environment variable set by the deploy script.
+
+### One-time setup
+
+```bash
+gcloud config set project newable-case-study
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+
+# The connection string from Neon, saved in a file without a trailing newline.
+gcloud secrets create DATABASE_URL --replication-policy=automatic --data-file=path/to/database-url.txt
+
+# The service runs as its own account, which can only read the three secrets.
+gcloud iam service-accounts create weather-chat-run --display-name="Weather chat on Cloud Run"
+for SECRET in DATABASE_URL NEBIUS_API_KEY NEBIUS_MODEL; do
+  gcloud secrets add-iam-policy-binding "$SECRET" \
+    --member="serviceAccount:weather-chat-run@newable-case-study.iam.gserviceaccount.com" \
+    --role=roles/secretmanager.secretAccessor
+done
+```
+
+### Deploying
+
+```bash
+npm run deploy
+```
+
+`scripts/deploy.sh` uploads the sources (filtered by `.gcloudignore`), builds the image with Cloud Build, deploys a new revision and prints `/api/health`, which also checks the database. The first run asks to create the Artifact Registry repository for source deploys.

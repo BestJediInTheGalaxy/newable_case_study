@@ -1,0 +1,7 @@
+# What `gcloud run deploy --source .` uploads to Cloud Build. The Dockerfile copies only what it
+# needs; this keeps the upload small and local secrets (.env) out of it.
+.gcloudignore
+.git
+.claude/
+docs/
+#!include:.gitignore

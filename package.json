@@ -19,7 +19,8 @@
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "db:generate": "npm run db:generate -w @app/server",
-    "db:studio": "npm run db:studio -w @app/server"
+    "db:studio": "npm run db:studio -w @app/server",
+    "deploy": "bash scripts/deploy.sh"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
