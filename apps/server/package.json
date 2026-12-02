@@ -16,6 +16,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
@@ -26,6 +27,7 @@
     "@ai-sdk/openai-compatible": "^3.0.97",
     "@app/shared": "^0.0.0",
     "ai": "^7.0.186",
+    "compression": "^1.8.2",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "pg": "^8.23.1",

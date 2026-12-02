@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express, { type ErrorRequestHandler } from 'express';
 import { anonymousUser } from './auth.js';
 import { config } from './config.js';
@@ -9,11 +10,17 @@ import { serveWeb } from './static.js';
 
 const app = express();
 app.disable('x-powered-by');
+
+app.use(
+  compression({
+    filter: (req, res) =>
+      !String(res.getHeader('Content-Type') ?? '').startsWith('text/event-stream') && compression.filter(req, res),
+  }),
+);
 // Request bodies are one chat message at most (2,000 characters); anything bigger is refused with a 413.
 app.use(express.json({ limit: '32kb' }));
 
 app.use('/api', healthRouter);
-// Everything below belongs to a user: the health check doesn't need one.
 app.use('/api', anonymousUser({ secure: config.NODE_ENV === 'production' }));
 app.use('/api', chatRouter);
 app.use('/api', chatsRouter);
@@ -21,7 +28,7 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
-// JSON errors for the API (Express's default handler answers in HTML).
+
 const apiErrorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) return next(error);
   const status = typeof error?.status === 'number' && error.status < 500 ? error.status : 500;
@@ -41,7 +48,7 @@ const server = app.listen(config.PORT, () => {
   );
 });
 
-// Cloud Run sends SIGTERM before stopping an instance.
+
 process.on('SIGTERM', () => {
   server.close(() => void pool.end());
 });

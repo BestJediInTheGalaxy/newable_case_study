@@ -68,7 +68,9 @@ Then open http://localhost:8080.
 
 ## Deployment
 
-One Cloud Run service (`europe-west9`, Paris) runs the Docker image; the database is a Neon Postgres in Frankfurt. The service scales to zero when idle and to at most 3 instances. Migrations run when an instance starts, under a Postgres advisory lock so that instances starting together don't race.
+Live at **https://weather-chat-596595951748.europe-west9.run.app**.
+
+One Cloud Run service (`europe-west9`, Paris) runs the Docker image; the database is a Neon Postgres in Frankfurt. The service scales to zero when idle and to at most 3 instances. Migrations run when an instance starts, under a Postgres advisory lock so that instances starting together don't race. Cloud Run doesn't compress responses, so the server does (Brotli or gzip), except the chat's event stream.
 
 Secrets live in Secret Manager: `DATABASE_URL` (the Neon connection string, **direct, not pooled**: the advisory lock needs a session), `NEBIUS_API_KEY` and `NEBIUS_MODEL`. `NEBIUS_BASE_URL` is a plain environment variable set by the deploy script.
 
