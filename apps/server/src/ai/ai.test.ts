@@ -1,6 +1,5 @@
-import { ChatRequest, type WeatherToolOutput } from '@app/shared';
+import { ChatRequest, chatTitle, type WeatherToolOutput } from '@app/shared';
 import { describe, expect, it } from 'vitest';
-import { titleFrom } from '../chat/title.js';
 import { buildInstructions } from './instructions.js';
 import { forModel } from './tools.js';
 
@@ -74,13 +73,13 @@ describe('ChatRequest', () => {
   });
 });
 
-describe('titleFrom', () => {
+describe('chatTitle', () => {
   it('keeps short messages on one line', () => {
-    expect(titleFrom('Météo\n à   Lyon')).toBe('Météo à Lyon');
+    expect(chatTitle('Météo\n à   Lyon')).toBe('Météo à Lyon');
   });
 
   it('cuts long messages to 60 characters', () => {
-    const title = titleFrom('Compare les températures de Paris, Lyon, Marseille et Bordeaux sur les deux dernières semaines');
+    const title = chatTitle('Compare les températures de Paris, Lyon, Marseille et Bordeaux sur les deux dernières semaines');
     expect(title).toHaveLength(60);
     expect(title.endsWith('…')).toBe(true);
   });

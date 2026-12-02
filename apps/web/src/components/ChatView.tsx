@@ -1,7 +1,10 @@
 import { useChat } from '@ai-sdk/react';
 import type { WeatherChatMessage } from '@app/shared';
-import { DefaultChatTransport } from 'ai';
+import { useQueryClient } from '@tanstack/react-query';
+import { APICallError, DefaultChatTransport } from 'ai';
 import { useLayoutEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { chatListQuery, chatPath, touchChat } from '../lib/chats';
 import { ChatInput } from './ChatInput';
 import { ChatMessage, hasVisibleContent } from './ChatMessage';
 import { loadWeatherChart } from './weather/WeatherCard';
@@ -15,11 +18,24 @@ const transport = new DefaultChatTransport<WeatherChatMessage>({
 /** Auto-scroll only follows the answer when the reader is already near the bottom. */
 const STICK_TO_BOTTOM_PX = 80;
 
-export function ChatView({ chatId }: { chatId: string }) {
+type Props = {
+  chatId: string;
+  /** The saved conversation; empty for a new chat. */
+  initialMessages: WeatherChatMessage[];
+};
+
+export function ChatView({ chatId, initialMessages }: Props) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<WeatherChatMessage>({
     id: chatId,
+    messages: initialMessages,
     transport,
     throttle: 50,
+    // Also called when the answer was stopped or failed: the chat may exist on the server anyway.
+    onFinish: () => void queryClient.invalidateQueries({ queryKey: chatListQuery.queryKey }),
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -39,6 +55,10 @@ export function ChatView({ chatId }: { chatId: string }) {
   function send(text: string) {
     stickToBottom.current = true;
     void loadWeatherChart(); // a chart usually follows: fetch its code while the model works
+    // A new chat gets its own URL with its first message (replacing `/` in the history), so a
+    // reload or the back button finds it. ChatScreen keeps this component mounted across the change.
+    if (pathname !== chatPath(chatId)) void navigate(chatPath(chatId), { replace: true });
+    touchChat(queryClient, chatId, text);
     void sendMessage({ text });
   }
 
@@ -78,7 +98,7 @@ export function ChatView({ chatId }: { chatId: string }) {
               role="alert"
               className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
             >
-              La réponse n’a pas pu aboutir.
+              {errorText(error)}
               <button
                 type="button"
                 onClick={() => void regenerate()}
@@ -95,4 +115,11 @@ export function ChatView({ chatId }: { chatId: string }) {
       </div>
     </main>
   );
+}
+
+function errorText(error: Error): string {
+  if (APICallError.isInstance(error) && error.statusCode === 429) {
+    return 'Trop de questions en peu de temps. Réessayez dans une minute.';
+  }
+  return 'La réponse n’a pas pu aboutir.';
 }

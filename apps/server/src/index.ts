@@ -1,16 +1,22 @@
 import express, { type ErrorRequestHandler } from 'express';
+import { anonymousUser } from './auth.js';
 import { config } from './config.js';
 import { pool, runMigrations } from './db/client.js';
 import { chatRouter } from './routes/chat.js';
+import { chatsRouter } from './routes/chats.js';
 import { healthRouter } from './routes/health.js';
 import { serveWeb } from './static.js';
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
+// Request bodies are one chat message at most (2,000 characters); anything bigger is refused with a 413.
+app.use(express.json({ limit: '32kb' }));
 
 app.use('/api', healthRouter);
+// Everything below belongs to a user: the health check doesn't need one.
+app.use('/api', anonymousUser({ secure: config.NODE_ENV === 'production' }));
 app.use('/api', chatRouter);
+app.use('/api', chatsRouter);
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });

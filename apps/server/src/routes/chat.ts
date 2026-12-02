@@ -1,11 +1,10 @@
-import { ChatRequest, type WeatherChatMessage } from '@app/shared';
+import { ChatRequest, chatTitle, type WeatherChatMessage } from '@app/shared';
 import {
   consumeStream,
   convertToModelMessages,
   createIdGenerator,
   isStepCount,
   pipeUIMessageStreamToResponse,
-  safeValidateUIMessages,
   streamText,
   toUIMessageStream,
 } from 'ai';
@@ -17,7 +16,8 @@ import { tools } from '../ai/tools.js';
 import { keepFirstTextPerStep } from '../ai/transforms.js';
 import { currentUserId } from '../auth.js';
 import { deleteMessages, loadMessages, openChat, saveMessage } from '../chat/store.js';
-import { titleFrom } from '../chat/title.js';
+import { keepValid } from '../chat/validate.js';
+import { rateLimit } from '../rateLimit.js';
 
 /** Older messages stay in the database and on screen, but are not sent to the model. */
 const MODEL_HISTORY_LENGTH = 20;
@@ -27,9 +27,12 @@ const STREAM_ERROR_MESSAGE = 'Une erreur est survenue. Réessayez dans un instan
 
 const generateMessageId = createIdGenerator({ prefix: 'msg', size: 16 });
 
+/** Each question costs a model call: about 20 per minute is plenty for a person typing. */
+const chatRateLimit = rateLimit({ limit: 20, windowMs: 60_000, key: (_req, res) => currentUserId(res) });
+
 export const chatRouter = Router();
 
-chatRouter.post('/chat', async (req, res) => {
+chatRouter.post('/chat', chatRateLimit, async (req, res) => {
   const parsed = ChatRequest.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid request', details: z.flattenError(parsed.error).fieldErrors });
@@ -39,15 +42,15 @@ chatRouter.post('/chat', async (req, res) => {
   const message: WeatherChatMessage = parsed.data.message;
   const text = parsed.data.message.parts[0]!.text;
 
-  const chat = await openChat(chatId, currentUserId(req), titleFrom(text));
+  const chat = await openChat(chatId, currentUserId(res), chatTitle(text));
   if (!chat) {
     res.status(404).json({ error: 'Chat not found' });
     return;
   }
 
-  const history = chat.created ? [] : await historyBefore(chatId, message);
+  const history = chat.created ? [] : await keepValid(await historyBefore(chatId, message));
   await saveMessage(chatId, message);
-  const conversation = await validated([...history, message]);
+  const conversation = [...history, message];
 
   const result = streamText({
     model: chatModel(),
@@ -96,21 +99,12 @@ chatRouter.post('/chat', async (req, res) => {
  */
 async function historyBefore(chatId: string, message: WeatherChatMessage): Promise<unknown[]> {
   const stored = await loadMessages(chatId);
-  const index = stored.findIndex((m) => (m as { id: string }).id === message.id);
+  const index = stored.findIndex((m) => m.id === message.id);
   if (index === -1) return stored;
 
   await deleteMessages(
     chatId,
-    stored.slice(index + 1).map((m) => (m as { id: string }).id),
+    stored.slice(index + 1).map((m) => m.id),
   );
   return stored.slice(0, index);
-}
-
-/** Checks stored messages against the current tool schemas. If they no longer match, starts over from the new message. */
-async function validated(messages: unknown[]): Promise<WeatherChatMessage[]> {
-  const result = await safeValidateUIMessages<WeatherChatMessage>({ messages, tools });
-  if (result.success) return result.data;
-
-  console.error('[chat] stored messages do not match the current schemas; sending only the new message:', result.error);
-  return messages.slice(-1) as WeatherChatMessage[];
 }

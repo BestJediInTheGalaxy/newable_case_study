@@ -1,3 +1,4 @@
+import type { WeatherChatMessage } from '@app/shared';
 import { index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const chats = pgTable(
@@ -22,8 +23,9 @@ export const messages = pgTable(
       .notNull()
       .references(() => chats.id, { onDelete: 'cascade' }),
     role: text('role', { enum: ['system', 'user', 'assistant'] }).notNull(),
-    // The AI SDK message parts (text, tool calls with their outputs), stored as-is.
-    parts: jsonb('parts').notNull(),
+    // The AI SDK message parts (text, tool calls with their outputs), stored as-is. The type is what
+    // the current code writes: rows written by older code are validated again when read.
+    parts: jsonb('parts').$type<WeatherChatMessage['parts']>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.chatId, t.id] }), index('messages_chat_created_idx').on(t.chatId, t.createdAt)],

@@ -29,3 +29,36 @@ export const ChatRequest = z.object({
   }),
 });
 export type ChatRequest = z.infer<typeof ChatRequest>;
+
+/** An item of the sidebar list (GET /api/chats), most recently active first. */
+export const ChatSummary = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  updatedAt: z.iso.datetime(),
+});
+export type ChatSummary = z.infer<typeof ChatSummary>;
+
+export const ChatList = z.object({ chats: z.array(ChatSummary) });
+export type ChatList = z.infer<typeof ChatList>;
+
+/**
+ * Body of GET /api/chats/:id. The server has already checked the messages against the current
+ * message and tool schemas (AI SDK validation), so the client only checks that they are objects.
+ */
+export const ChatDetail = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  messages: z.array(z.custom<WeatherChatMessage>((value) => typeof value === 'object' && value !== null)),
+});
+export type ChatDetail = z.infer<typeof ChatDetail>;
+
+const TITLE_MAX_LENGTH = 60;
+
+/**
+ * A chat is titled after its first message, on one line and cut to fit the sidebar.
+ * Shared so the sidebar can show the title before the server has answered.
+ */
+export function chatTitle(text: string): string {
+  const oneLine = text.replace(/\s+/g, ' ').trim();
+  return oneLine.length <= TITLE_MAX_LENGTH ? oneLine : oneLine.slice(0, TITLE_MAX_LENGTH - 1).trimEnd() + '…';
+}
