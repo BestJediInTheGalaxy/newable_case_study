@@ -6,6 +6,10 @@ const Env = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.url(),
   WEB_DIST_DIR: z.string().default(path.resolve(import.meta.dirname, '../../web/dist')),
+  // LLM provider (Nebius, OpenAI-compatible API).
+  NEBIUS_API_KEY: z.string().min(1),
+  NEBIUS_BASE_URL: z.url(),
+  NEBIUS_MODEL: z.string().min(1),
 });
 
 const parsed = Env.safeParse(process.env);

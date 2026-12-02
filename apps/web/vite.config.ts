@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     // Use the TypeScript sources of workspace packages directly (see packages/shared/package.json).
-    conditions: ['source', ...defaultClientConditions],
+    conditions: ['@app/source', ...defaultClientConditions],
   },
   server: {
     port: 5173,
