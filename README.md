@@ -52,3 +52,12 @@ npm run deploy
 ```
 
 `scripts/deploy.sh` uploads the sources (filtered by `.gcloudignore`), builds the image with Cloud Build, deploys a new revision and prints `/api/health`, which also checks the database. The first run asks to create the Artifact Registry repository for source deploys.
+
+
+## Quelques métriques
+
+| Métrique | Valeur |
+| --- | --- |
+| Temps moyen de chargement de la page web | 150ms |
+| Temps moyen de réponse du chat | 1.4s - 1.8s |
+| Coût IA moyen par prompt | 0.001 - 0.002 USD |
