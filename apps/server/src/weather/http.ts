@@ -1,6 +1,9 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { TtlCache } from './cache.js';
 
 const TIMEOUT_MS = 8_000;
+/** Open-Meteo sometimes answers 503 "The service is overloaded" for a moment. */
+const RETRY_DELAY_MS = 500;
 
 export class HttpError extends Error {
   constructor(
@@ -11,27 +14,35 @@ export class HttpError extends Error {
   }
 }
 
-/** Fetches JSON; injectable so the weather service can be tested without network. */
 export type FetchJson = (url: string, options: { ttlMs: number }) => Promise<unknown>;
 
-// Promises are cached, so identical requests made at the same time share one HTTP call.
-const cache = new TtlCache<Promise<unknown>>(500);
+export function createFetchJson(fetchImpl: typeof fetch = fetch, retryDelayMs = RETRY_DELAY_MS): FetchJson {
+  const cache = new TtlCache<Promise<unknown>>(500);
 
-export const fetchJson: FetchJson = (url, { ttlMs }) => {
-  const cached = cache.get(url);
-  if (cached) return cached;
-
-  const request = (async () => {
-    const res = await fetch(url, {
+  async function get(url: string): Promise<unknown> {
+    const res = await fetchImpl(url, {
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body: unknown = await res.json().catch(() => null);
     if (!res.ok) throw new HttpError(res.status, body);
     return body;
-  })();
+  }
 
-  cache.set(url, request, ttlMs);
-  request.catch(() => cache.delete(url)); // never cache failures
-  return request;
-};
+  return (url, { ttlMs }) => {
+    const cached = cache.get(url);
+    if (cached) return cached;
+
+    const request = get(url).catch(async (error: unknown) => {
+      if (!(error instanceof HttpError && (error.status === 429 || error.status >= 500))) throw error;
+      await sleep(retryDelayMs);
+      return get(url);
+    });
+
+    cache.set(url, request, ttlMs);
+    request.catch(() => cache.delete(url));
+    return request;
+  };
+}
+
+export const fetchJson = createFetchJson();
