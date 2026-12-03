@@ -15,8 +15,6 @@ const SOURCE_LABELS: Record<WeatherResult['source'], string> = {
 
 type Props = { id: string; result: WeatherResult };
 
-// A tool result never changes once received, but the message around it is re-created on every
-// streamed token: compare by id so the chart is not re-rendered while the answer streams.
 export const WeatherCard = memo(
   function WeatherCard({ result }: Props) {
     const [view, setView] = useState<View>('chart');

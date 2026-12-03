@@ -17,10 +17,8 @@ import { describeSeries, toRows } from './series';
 
 const MAX_VISIBLE_AXES = 2;
 
-/** Keeps the server's series order (min, mean, max) instead of Recharts' alphabetical sort. */
 const bySeriesIndex = (item: { dataKey?: unknown }) => Number(String(item.dataKey).slice(1));
 
-// Loaded lazily: Recharts is most of the JavaScript and only needed once a chart is shown.
 export default function WeatherChart({ result }: { result: WeatherResult }) {
   const series = useMemo(() => describeSeries(result), [result]);
   const rows = useMemo(() => toRows(result), [result]);

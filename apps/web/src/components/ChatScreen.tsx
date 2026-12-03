@@ -6,12 +6,6 @@ import { chatQuery } from '../lib/chats';
 import { ChatView } from './ChatView';
 import { loadWeatherChart } from './weather/WeatherCard';
 
-/**
- * `/` is a new chat, `/c/:chatId` an existing one. Both render here rather than through two
- * <Route>s, so that the URL change after a new chat's first message (`/` → `/c/<id>`, see
- * ChatView) can't remount the chat and lose the answer being streamed: the chat is keyed by its
- * id, which doesn't change.
- */
 export function ChatScreen() {
   const routeChatId = useMatch('/c/:chatId')?.params.chatId;
   const onNewChatPage = useMatch('/') !== null;
@@ -22,7 +16,6 @@ export function ChatScreen() {
   return <Chat key={chatId} chatId={chatId} isNew={!routeChatId} />;
 }
 
-/** The browser picks a new chat's id; each visit to `/` gets a new one (a new history entry key). */
 function useNewChatId(onNewChatPage: boolean): string {
   const { key } = useLocation();
   const [draft, setDraft] = useState(() => ({ key, id: crypto.randomUUID() }));
@@ -35,7 +28,6 @@ function useNewChatId(onNewChatPage: boolean): string {
 }
 
 function Chat({ chatId, isNew }: { chatId: string; isNew: boolean }) {
-  // Decided once: a chat started here has nothing to load, even after its URL becomes /c/<id>.
   const [startedHere] = useState(isNew);
   const chat = useQuery({ ...chatQuery(chatId), enabled: !startedHere });
 

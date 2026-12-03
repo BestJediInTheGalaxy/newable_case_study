@@ -3,7 +3,6 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 
 type Props = {
   onSubmit: (text: string) => void;
-  /** An answer is being generated: Enter does not send, and the button stops the answer. */
   busy?: boolean;
   onStop?: () => void;
   disabled?: boolean;

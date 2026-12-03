@@ -39,7 +39,7 @@ export function ChatView({ chatId, initialMessages }: Props) {
     messages: initialMessages,
     transport,
     throttle: 50,
-    // Also called when the answer was stopped or failed: the chat may exist on the server anyway.
+
     onFinish: () => void queryClient.invalidateQueries({ queryKey: chatListQuery.queryKey }),
   });
 
@@ -60,8 +60,6 @@ export function ChatView({ chatId, initialMessages }: Props) {
   function send(text: string) {
     stickToBottom.current = true;
     void loadWeatherChart(); // a chart usually follows: fetch its code while the model works
-    // A new chat gets its own URL with its first message (replacing `/` in the history), so a
-    // reload or the back button finds it. ChatScreen keeps this component mounted across the change.
     if (pathname !== chatPath(chatId)) void navigate(chatPath(chatId), { replace: true });
     touchChat(queryClient, chatId, text);
     void sendMessage({ text });
@@ -72,7 +70,7 @@ export function ChatView({ chatId, initialMessages }: Props) {
   if (messages.length === 0) {
     return (
       <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-8">
-        {/* my-auto rather than justify-center: centred, yet scrollable when taller than the screen */}
+        {}
         <div className="my-auto w-full max-w-2xl space-y-6">
           <h1 className="text-center text-2xl font-semibold">Quelle météo voulez-vous explorer&nbsp;?</h1>
           {input}

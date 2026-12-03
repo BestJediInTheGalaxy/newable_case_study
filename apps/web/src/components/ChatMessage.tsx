@@ -8,7 +8,6 @@ type WeatherPart = Extract<Part, { type: 'tool-getWeather' }>;
 
 type Props = {
   message: WeatherChatMessage;
-  /** False once the answer has ended, including when the user stopped it mid-way. */
   streaming: boolean;
 };
 
@@ -22,7 +21,7 @@ export const ChatMessage = memo(function ChatMessage({ message, streaming }: Pro
     );
   }
 
-  // When the model retried after a refused request and got data, the refusal is just noise.
+
   const hasChart = message.parts.some((p) => p.type === 'tool-getWeather' && p.state === 'output-available' && p.output.ok);
 
   return (
