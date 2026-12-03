@@ -45,6 +45,9 @@ packages/
 
 L'app est un conteneur Docker déployé en tant que service avec Google Cloud Run, serveurs de Paris, la limit max en nombre d'instances est 3. La base de données est PostgreSQL de Neon.tech, serveur de Francfort. Les migrations de données ont lieu au démarrage d'instance sur GCP.
 
+<img width="3168" height="2634" alt="image" src="https://github.com/user-attachments/assets/9c51a8b7-ac52-46a8-9765-0fcd8c85df8d" />
+
+
 ### Deploying
 
 ```bash
@@ -52,6 +55,12 @@ npm run deploy
 ```
 
 `scripts/deploy.sh` uploads the sources (filtered by `.gcloudignore`), builds the image with Cloud Build, deploys a new revision and prints `/api/health`, which also checks the database. The first run asks to create the Artifact Registry repository for source deploys.
+
+## Backend
+
+<img width="3168" height="2548" alt="image" src="https://github.com/user-attachments/assets/be835435-ce1f-4569-9fea-de5b525da37a" />
+
+
 
 
 ## Quelques métriques
