@@ -24,7 +24,7 @@ export function WeatherTable({ result }: { result: WeatherResult }) {
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {rows.map((row) => (
             <tr key={row.time}>
-              <td className="px-3 py-1.5 whitespace-nowrap text-zinc-500">{formatTimeLong(row.time)}</td>
+              <td className="px-3 py-1.5 whitespace-nowrap text-zinc-500 dark:text-zinc-400">{formatTimeLong(row.time)}</td>
               {series.map((s) => (
                 <td key={s.key} className="px-3 py-1.5 text-right tabular-nums whitespace-nowrap">
                   {formatValue(row[s.key] as number | null, s.unit)}

@@ -71,7 +71,7 @@ function Chat({ chatId, isNew }: { chatId: string; isNew: boolean }) {
 
   return (
     <main className="flex flex-1 items-center justify-center">
-      <p className="animate-pulse text-sm text-zinc-500">Chargement de la conversation…</p>
+      <p className="animate-pulse text-sm text-zinc-500 dark:text-zinc-400">Chargement de la conversation…</p>
     </main>
   );
 }

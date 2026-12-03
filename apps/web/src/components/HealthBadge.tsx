@@ -25,7 +25,7 @@ export function HealthBadge() {
 
   const { dot, label } = styles[state];
   return (
-    <div className="flex items-center gap-2 text-xs text-zinc-500">
+    <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
       <span className={`size-2 rounded-full ${dot}`} />
       {label}
     </div>

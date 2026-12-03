@@ -68,5 +68,5 @@ function ChatLink({ chat }: { chat: ChatSummary }) {
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="px-1 text-xs text-zinc-500">{children}</p>;
+  return <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">{children}</p>;
 }

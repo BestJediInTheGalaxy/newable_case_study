@@ -15,12 +15,17 @@ const transport = new DefaultChatTransport<WeatherChatMessage>({
   prepareSendMessagesRequest: ({ id, messages }) => ({ body: { chatId: id, message: messages.at(-1) } }),
 });
 
-/** Auto-scroll only follows the answer when the reader is already near the bottom. */
 const STICK_TO_BOTTOM_PX = 80;
+
+const EXAMPLE_QUESTIONS = [
+  'Quelle température fera-t-il à Lyon cette semaine ?',
+  'Compare la pluie à Paris et à Marseille ces trois derniers jours.',
+  'Le vent à Brest demain, heure par heure.',
+  'Ensoleillement à Nice et à Lille sur les 10 prochains jours.',
+];
 
 type Props = {
   chatId: string;
-  /** The saved conversation; empty for a new chat. */
   initialMessages: WeatherChatMessage[];
 };
 
@@ -66,10 +71,24 @@ export function ChatView({ chatId, initialMessages }: Props) {
 
   if (messages.length === 0) {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center px-4">
-        <div className="w-full max-w-2xl space-y-6">
+      <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-8">
+        {/* my-auto rather than justify-center: centred, yet scrollable when taller than the screen */}
+        <div className="my-auto w-full max-w-2xl space-y-6">
           <h1 className="text-center text-2xl font-semibold">Quelle météo voulez-vous explorer&nbsp;?</h1>
           {input}
+          <ul aria-label="Exemples de questions" className="grid gap-2 sm:grid-cols-2">
+            {EXAMPLE_QUESTIONS.map((question) => (
+              <li key={question} className="flex">
+                <button
+                  type="button"
+                  onClick={() => send(question)}
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-left text-sm text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </main>
     );
@@ -91,8 +110,8 @@ export function ChatView({ chatId, initialMessages }: Props) {
               <ChatMessage key={message.id} message={message} streaming={busy && message === last} />
             ),
           )}
-          {waiting && <p className="animate-pulse text-sm text-zinc-500">Réflexion en cours…</p>}
-          {interrupted && <p className="text-sm text-zinc-500">Réponse interrompue.</p>}
+          {waiting && <p className="animate-pulse text-sm text-zinc-500 dark:text-zinc-400">Réflexion en cours…</p>}
+          {interrupted && <p className="text-sm text-zinc-500 dark:text-zinc-400">Réponse interrompue.</p>}
           {error && (
             <div
               role="alert"

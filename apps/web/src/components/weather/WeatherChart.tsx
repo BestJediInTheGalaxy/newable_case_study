@@ -28,7 +28,7 @@ export default function WeatherChart({ result }: { result: WeatherResult }) {
   const unitOf = new Map(series.map((s) => [s.key, s.unit]));
 
   return (
-    <div className="h-72 text-zinc-500">
+    <div className="h-72 text-zinc-500 dark:text-zinc-400">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="currentColor" strokeOpacity={0.15} vertical={false} />

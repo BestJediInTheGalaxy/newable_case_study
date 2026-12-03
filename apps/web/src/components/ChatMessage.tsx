@@ -55,7 +55,7 @@ function WeatherToolPart({ part, hideFailure, streaming }: PartProps) {
     case 'input-available':
       if (!streaming) return <Notice>Réponse interrompue.</Notice>;
       return (
-        <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-zinc-300 text-sm text-zinc-500 dark:border-zinc-700">
+        <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-zinc-300 text-sm text-zinc-500 dark:text-zinc-400 dark:border-zinc-700">
           <span className="animate-pulse">Récupération des données météo…</span>
         </div>
       );
@@ -74,7 +74,7 @@ function WeatherToolPart({ part, hideFailure, streaming }: PartProps) {
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-500 dark:bg-zinc-900">{children}</p>
+    <p className="rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400 dark:bg-zinc-900">{children}</p>
   );
 }
 

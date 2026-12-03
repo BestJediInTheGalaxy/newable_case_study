@@ -27,7 +27,7 @@ export const WeatherCard = memo(
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h2 className="font-medium">{result.chart.title}</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               {result.locations.map(formatPlace).join(', ')} · {formatPeriod(result.startDate, result.endDate)}
               <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                 {SOURCE_LABELS[result.source]}
@@ -42,7 +42,7 @@ export const WeatherCard = memo(
                 role="tab"
                 aria-selected={view === v}
                 onClick={() => setView(v)}
-                className={`rounded-md px-2.5 py-1 ${view === v ? 'bg-white shadow-sm dark:bg-zinc-950' : 'text-zinc-500'}`}
+                className={`rounded-md px-2.5 py-1 ${view === v ? 'bg-white shadow-sm dark:bg-zinc-950' : 'text-zinc-500 dark:text-zinc-400'}`}
               >
                 {v === 'chart' ? 'Graphique' : 'Tableau'}
               </button>
@@ -59,7 +59,7 @@ export const WeatherCard = memo(
         )}
 
         {(result.notes.length > 0 || ambiguous) && (
-          <ul className="space-y-0.5 text-xs text-zinc-500">
+          <ul className="space-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             {ambiguous && <li>Plusieurs lieux portent ce nom&nbsp;: le plus probable a été retenu.</li>}
             {result.notes.map((note) => (
               <li key={note.code}>{noteText(note)}</li>
